@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SubTrack — Subscription Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     AUTH VIEW
+══════════════════════════════════════════════ -->
+<div id="auth-view" class="view">
+  <div class="auth-glow auth-glow-1"></div>
+  <div class="auth-glow auth-glow-2"></div>
+
+  <!-- Left hero -->
+  <div class="auth-left">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">💳</div>
+      <div class="auth-logo-name">SubTrack</div>
+    </div>
+    <div class="auth-hero">
+      <div class="auth-badge">Now tracking smarter</div>
+      <h1>Take Control of Your <em>Subscriptions</em></h1>
+      <p>Stop forgetting what you pay for. SubTrack gives you a clear, beautiful overview of every subscription — active, cancelled, and everything in between.</p>
+      <div class="auth-kpis">
+        <div><div class="auth-kpi-n">100%</div><div class="auth-kpi-l">Free to use</div></div>
+        <div><div class="auth-kpi-n">∞</div><div class="auth-kpi-l">Subscriptions</div></div>
+        <div><div class="auth-kpi-n">0</div><div class="auth-kpi-l">Surprises</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form -->
+  <div class="auth-right">
+    <div class="auth-form-title">Get Started</div>
+    <div class="auth-form-sub">Sign in or create your account below</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('signin')">Sign In</button>
+      <button class="auth-tab"        onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Sign In -->
+    <form id="signin-form" onsubmit="handleSignIn(event)" style="display:flex;flex-direction:column;">
+      <div class="fg"><label class="fl">Email Address</label>
+        <input type="email" class="fc" id="si-email" placeholder="you@example.com" required autocomplete="email"></div>
+      <div class="fg"><label class="fl">Password</label>
+        <input type="password" class="fc" id="si-pass" placeholder="••••••••" required></div>
+      <div class="err" id="si-err"></div>
+      <button type="submit" class="btn btn-orange">
+        <span class="spin" id="si-spin"></span>
+        <span id="si-txt">Sign In</span>
+      </button>
+    </form>
+
+    <!-- Sign Up -->
+    <form id="signup-form" onsubmit="handleSignUp(event)" style="display:none;flex-direction:column;">
+      <div class="fg"><label class="fl">Full Name</label>
+        <input type="text" class="fc" id="su-name" placeholder="John Doe" required minlength="2"></div>
+      <div class="fg"><label class="fl">Email Address</label>
+        <input type="email" class="fc" id="su-email" placeholder="you@example.com" required autocomplete="email"></div>
+      <div class="fg"><label class="fl">Password</label>
+        <input type="password" class="fc" id="su-pass" placeholder="Min 6 characters" required minlength="6"></div>
+      <div class="err" id="su-err"></div>
+      <button type="submit" class="btn btn-orange">
+        <span class="spin" id="su-spin"></span>
+        <span id="su-txt">Create Account</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     DASHBOARD VIEW
+══════════════════════════════════════════════ -->
+<div id="dashboard-view" class="view">
+
+  <!-- ── TOPBAR ── -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="tb-logo" href="#" onclick="goto('subscriptions');return false;">
+        <div class="tb-logo-icon">💳</div>
+        <div class="tb-logo-name">SubTrack</div>
+      </a>
+      <nav class="tb-nav">
+        <button class="tb-link active" data-p="subscriptions" onclick="goto('subscriptions')">Subscriptions</button>
+        <button class="tb-link"        data-p="analytics"     onclick="goto('analytics')">Analytics</button>
+        <button class="tb-link"        data-p="profile"       onclick="goto('profile')">Profile</button>
+      </nav>
+      <div class="tb-gap"></div>
+      <div class="user-pill">
+        <div class="user-av" id="u-av">U</div>
+        <span class="user-nm" id="u-nm">User</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="handleSignOut()">Sign out</button>
+    </div>
+  </header>
+
+  <!-- ── HERO STATS BANNER ── -->
+  <div class="hero-band">
+    <div class="wrap">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <div class="hero-label">Dashboard</div>
+          <div class="hero-title">Your <span>Subscription</span> Overview</div>
+        </div>
+        <!-- Stats: contained, no overflow -->
+        <div class="hero-stats">
+          <div class="hstat">
+            <div class="hstat-n c-or" id="s-total">—</div>
+            <div class="hstat-l">Total Subs</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-n c-gr" id="s-active">—</div>
+            <div class="hstat-l">Active</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-n" id="s-monthly">—</div>
+            <div class="hstat-l">Monthly Cost</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-n" id="s-yearly">—</div>
+            <div class="hstat-l">Yearly Cost</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN BODY ── -->
+  <div class="dash-body">
+    <div class="dash-inner">
+      <div class="wrap">
+
+        <!-- ═══════ SUBSCRIPTIONS PAGE ═══════ -->
+        <div id="pg-subscriptions" class="page active">
+          <div class="sh">
+            <div class="sh-title">My Subscriptions</div>
+            <div class="sh-badge" id="sub-count">0</div>
+          </div>
+
+          <!-- Full-width orange Add button -->
+          <button class="add-btn" onclick="openAdd()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Add Subscription
+          </button>
+
+          <!-- Filter chips (horizontally scrollable on mobile) -->
+          <div class="filters">
+            <button class="chip on"  data-f="all"       onclick="setF('all',this)">All</button>
+            <button class="chip"     data-f="active"    onclick="setF('active',this)">Active</button>
+            <button class="chip"     data-f="cancelled" onclick="setF('cancelled',this)">Cancelled</button>
+            <button class="chip"     data-f="expired"   onclick="setF('expired',this)">Expired</button>
+            <div class="chip-div"></div>
+            <button class="chip" onclick="setCat('entertainment',this)">🎬 Entertainment</button>
+            <button class="chip" onclick="setCat('technology',this)">💻 Technology</button>
+            <button class="chip" onclick="setCat('finance',this)">💰 Finance</button>
+            <button class="chip" onclick="setCat('sports',this)">⚽ Sports</button>
+            <button class="chip" onclick="setCat('lifestyle',this)">✨ Lifestyle</button>
+          </div>
+
+          <div class="sub-grid" id="sub-grid">
+            <div class="loading-row"><div class="dots"><span></span><span></span><span></span></div></div>
+          </div>
+        </div>
+
+        <!-- ═══════ ANALYTICS PAGE ═══════ -->
+        <div id="pg-analytics" class="page">
+          <div class="sh">
+            <div class="sh-title">Analytics</div>
+            <div class="sh-badge">Insights</div>
+          </div>
+
+          <!-- 3-col stat cards (2-col on tablet, 1-col on mobile) -->
+          <div class="acard-grid">
+            <div class="acard">
+              <div class="acard-lbl">Total Subscriptions</div>
+              <div class="acard-num" id="a-total">—</div>
+              <div class="acard-sub">All time</div>
+            </div>
+            <div class="acard">
+              <div class="acard-lbl">Active</div>
+              <div class="acard-num" style="color:var(--green)" id="a-active">—</div>
+              <div class="acard-sub">Currently running</div>
+            </div>
+            <div class="acard">
+              <div class="acard-lbl">Monthly Spend</div>
+              <div class="acard-num" style="color:var(--orange)" id="a-monthly">—</div>
+              <div class="acard-sub">Active subs only</div>
+            </div>
+            <div class="acard">
+              <div class="acard-lbl">Yearly Projection</div>
+              <div class="acard-num" id="a-yearly">—</div>
+              <div class="acard-sub">Based on current</div>
+            </div>
+            <div class="acard">
+              <div class="acard-lbl">Cancelled</div>
+              <div class="acard-num" style="color:var(--red)" id="a-cancelled">—</div>
+              <div class="acard-sub">Manually cancelled</div>
+            </div>
+            <div class="acard">
+              <div class="acard-lbl">Expired</div>
+              <div class="acard-num" style="color:var(--text-muted)" id="a-expired">—</div>
+              <div class="acard-sub">Auto-expired</div>
+            </div>
+          </div>
+
+          <!-- Category chart + upcoming renewals (2 col → 1 col on mobile) -->
+          <div class="a-lower">
+            <div class="acat">
+              <div class="acat-title">Spend by Category
+                <span style="font-size:10px;color:var(--text-dim);font-family:var(--font-b);font-weight:400;"> (monthly, active)</span>
+              </div>
+              <div id="cat-bars"></div>
+            </div>
+            <div class="uplist">
+              <div class="uplist-hd">🔔 Upcoming Renewals</div>
+              <div id="up-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════ PROFILE PAGE ═══════ -->
+        <div id="pg-profile" class="page">
+          <div class="sh"><div class="sh-title">Profile</div></div>
+          <div class="prof-card">
+            <div class="prof-av-row">
+              <div class="prof-av" id="prof-av">U</div>
+              <div>
+                <div class="prof-name"  id="prof-name">User</div>
+                <div class="prof-email" id="prof-email">user@example.com</div>
+              </div>
+            </div>
+            <form onsubmit="handleProfileUpdate(event)">
+              <div class="fg"><label class="fl">Full Name</label>
+                <input type="text"  class="fc" id="p-name"  required minlength="2" maxlength="50"></div>
+              <div class="fg"><label class="fl">Email Address</label>
+                <input type="email" class="fc" id="p-email" required></div>
+              <div style="display:flex;gap:9px;margin-top:18px;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-orange" style="width:auto;flex:1;min-width:110px;">
+                  <span class="spin" id="p-spin"></span>
+                  <span id="p-txt">Save Changes</span>
+                </button>
+                <button type="button" class="btn btn-danger" onclick="handleSignOut()">Sign Out</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div><!-- /.wrap -->
+    </div>
+  </div>
+
+  <!-- ── MOBILE BOTTOM NAV ── -->
+  <nav class="mob-nav">
+    <button class="mob-btn on" data-p="subscriptions" onclick="goto('subscriptions')">
+      <span class="ico">💳</span>Subs
+    </button>
+    <button class="mob-btn" data-p="analytics" onclick="goto('analytics')">
+      <span class="ico">📊</span>Analytics
+    </button>
+    <button class="mob-btn" onclick="openAdd()">
+      <div class="mob-fab">+</div>Add
+    </button>
+    <button class="mob-btn" data-p="profile" onclick="goto('profile')">
+      <span class="ico">👤</span>Profile
+    </button>
+  </nav>
+
+</div><!-- /#dashboard-view -->
+
+<!-- ══════════════════════════════════════════════
+     ADD SUBSCRIPTION MODAL
+══════════════════════════════════════════════ -->
+<div class="overlay" id="add-overlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">New Subscription</div>
+      <button class="modal-x" onclick="closeModal('add-overlay')">✕</button>
+    </div>
+    <form id="add-form" onsubmit="handleAdd(event)">
+      <div class="fg"><label class="fl">Name</label>
+        <input type="text" class="fc" id="a-name" placeholder="e.g. Netflix Premium" required minlength="2" maxlength="100"></div>
+      <div class="form-row">
+        <div class="fg"><label class="fl">Price</label>
+          <input type="number" class="fc" id="a-price" placeholder="9.99" required min="0" step="0.01"></div>
+        <div class="fg"><label class="fl">Currency</label>
+          <select class="fc" id="a-cur">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+          </select></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label class="fl">Frequency</label>
+          <select class="fc" id="a-freq" required>
+            <option value="">Select…</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+            <option value="weekly">Weekly</option>
+            <option value="daily">Daily</option>
+          </select></div>
+        <div class="fg"><label class="fl">Category</label>
+          <select class="fc" id="a-cat" required>
+            <option value="">Select…</option>
+            <option value="entertainment">🎬 Entertainment</option>
+            <option value="technology">💻 Technology</option>
+            <option value="sports">⚽ Sports</option>
+            <option value="news">📰 News</option>
+            <option value="lifestyle">✨ Lifestyle</option>
+            <option value="finance">💰 Finance</option>
+            <option value="politics">🏛️ Politics</option>
+            <option value="other">📦 Other</option>
+          </select></div>
+      </div>
+      <div class="fg"><label class="fl">Payment Method</label>
+        <input type="text" class="fc" id="a-pay" placeholder="e.g. Credit Card, PayPal" required></div>
+      <div class="fg"><label class="fl">Start Date</label>
+        <input type="date" class="fc" id="a-date" required></div>
+      <div class="err" id="a-err"></div>
+      <div class="modal-ft">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('add-overlay')">Cancel</button>
+        <button type="submit" class="btn btn-orange" style="width:auto;padding:10px 24px;">
+          <span class="spin" id="a-spin"></span>
+          <span id="a-txt">Add Subscription</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     DETAIL MODAL
+══════════════════════════════════════════════ -->
+<div class="overlay" id="det-overlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <div style="display:flex;align-items:center;gap:11px;">
+        <span id="det-ico" style="font-size:20px;"></span>
+        <div class="modal-title" id="det-title">Details</div>
+      </div>
+      <button class="modal-x" onclick="closeModal('det-overlay')">✕</button>
+    </div>
+    <div id="det-body"></div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-wrap" id="toasts"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
